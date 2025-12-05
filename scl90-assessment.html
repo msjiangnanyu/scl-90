@@ -1,0 +1,2876 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SCL-90心理健康症状自评量表</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入Chart.js用于图表 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #5d6bc4;
+            --primary-light: #7e8de0;
+            --primary-dark: #4a58a5;
+            --secondary: #4db6ac;
+            --secondary-light: #80cbc4;
+            --secondary-dark: #26a69a;
+            --danger: #ef5350;
+            --warning: #ffb74d;
+            --safe: #66bb6a;
+            --light: #f5f7fb;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --gray-light: #ecf0f1;
+            --border-radius: 8px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+            --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.5rem 0;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+        
+        .logo i {
+            font-size: 2.2rem;
+            margin-right: 12px;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.4rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .disclaimer {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 0.8rem;
+            margin-top: 1.2rem;
+            font-size: 0.85rem;
+        }
+        
+        .disclaimer i {
+            margin-right: 6px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--gray-light);
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 8px;
+            font-size: 1rem;
+        }
+        
+        /* 介绍页面样式 */
+        .intro-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .intro-section {
+            margin-bottom: 1rem;
+        }
+        
+        .intro-section h3 {
+            color: var(--primary-dark);
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+        }
+        
+        .intro-section h3 i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+        
+        .dimensions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .dimension-card {
+            background-color: #f9fafc;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .dimension-card h4 {
+            color: var(--primary-dark);
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+        }
+        
+        .dimension-card p {
+            color: var(--gray);
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+        
+        /* 测评页面样式 */
+        .assessment-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .assessment-title {
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+        
+        .progress-container {
+            flex-grow: 1;
+            max-width: 500px;
+            min-width: 200px;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background-color: var(--gray-light);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.4rem;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .guidelines {
+            background-color: #f0f7ff;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 1.2rem;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .guidelines h4 {
+            color: var(--primary-dark);
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+        
+        .guidelines h4 i {
+            margin-right: 8px;
+            color: var(--secondary);
+        }
+        
+        .guidelines ul {
+            padding-left: 1rem;
+            margin-bottom: 0.8rem;
+        }
+        
+        .guidelines li {
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+        }
+        
+        .rating-scale {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 0.6rem;
+            margin: 1rem 0;
+        }
+        
+        .rating-item {
+            text-align: center;
+            padding: 0.6rem 0.4rem;
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            border: 1px solid #eee;
+        }
+        
+        .rating-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.2rem;
+        }
+        
+        .rating-label {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-bottom: 0.1rem;
+            font-weight: 500;
+        }
+        
+        .rating-desc {
+            font-size: 0.65rem;
+            color: var(--gray);
+            line-height: 1.1;
+        }
+        
+        /* 问题区域样式 - 优化高度 */
+        .question-container {
+            margin-top: 1.2rem;
+        }
+        
+        .question-card {
+            margin-bottom: 1.2rem;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            background-color: #f9fafc;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: var(--primary);
+            background-color: #e8edf7;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .question-dimension {
+            font-weight: bold;
+            color: var(--secondary);
+            background-color: #e8f7f5;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+        
+        .question-text {
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+            font-weight: 500;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.6rem;
+        }
+        
+        /* 优化选项高度 */
+        .option {
+            padding: 0.8rem;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            -webkit-user-select: none;
+            user-select: none;
+            min-height: auto;
+        }
+        
+        .option:active {
+            transform: scale(0.98);
+        }
+        
+        .option:hover {
+            border-color: var(--primary-light);
+            background-color: #f0f5ff;
+        }
+        
+        .option.selected {
+            border-color: var(--primary);
+            background-color: #e8f0fe;
+            box-shadow: 0 2px 6px rgba(93, 107, 196, 0.2);
+        }
+        
+        .option-value {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--gray-light);
+            margin-right: 10px;
+            font-weight: bold;
+            color: var(--dark);
+            flex-shrink: 0;
+            font-size: 0.85rem;
+        }
+        
+        .option.selected .option-value {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .option-text {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .navigation-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+            margin-top: 1.5rem;
+            position: sticky;
+            bottom: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 0.8rem;
+            border-radius: var(--border-radius);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        
+        .btn {
+            padding: 0.8rem 0.9rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 42px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .btn i {
+            margin-right: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover, .btn-primary:active {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background-color: var(--gray-light);
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover, .btn-secondary:active {
+            background-color: #d1d9e0;
+        }
+        
+        .btn-success {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-success:hover, .btn-success:active {
+            background-color: var(--secondary-dark);
+        }
+        
+        .btn-save {
+            background-color: #ffb74d;
+            color: white;
+            grid-column: span 2;
+        }
+        
+        .btn-save:hover, .btn-save:active {
+            background-color: #ff9800;
+        }
+        
+        .btn-save.saved {
+            background-color: var(--secondary);
+        }
+        
+        /* 结果页面样式 - 优化部分 */
+        .result-container {
+            display: none;
+        }
+        
+        .score-summary {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem 1rem;
+            background: linear-gradient(135deg, #f0f7ff 0%, #e3f2fd 100%);
+            border-radius: var(--border-radius);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .score-summary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        
+        .score-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 0.8rem 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score-label {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-bottom: 0.8rem;
+        }
+        
+        .risk-indicator {
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-top: 0.8rem;
+            font-size: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .risk-low {
+            background-color: rgba(102, 187, 106, 0.15);
+            color: var(--safe);
+            border: 2px solid rgba(102, 187, 106, 0.3);
+        }
+        
+        .risk-moderate {
+            background-color: rgba(255, 183, 77, 0.15);
+            color: #ff9800;
+            border: 2px solid rgba(255, 183, 77, 0.3);
+        }
+        
+        .risk-high {
+            background-color: rgba(239, 83, 80, 0.15);
+            color: var(--danger);
+            border: 2px solid rgba(239, 83, 80, 0.3);
+        }
+        
+        .score-details {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.2rem;
+        }
+        
+        .score-detail-item {
+            text-align: center;
+            padding: 0.6rem 1rem;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: var(--border-radius);
+            min-width: 120px;
+        }
+        
+        .detail-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 0.2rem;
+        }
+        
+        .detail-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        /* 图表容器 */
+        .chart-container {
+            margin: 1.5rem 0;
+            padding: 1.2rem;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .chart-title {
+            text-align: center;
+            margin-bottom: 1.2rem;
+            color: var(--primary-dark);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chart-title i {
+            margin-right: 8px;
+        }
+        
+        .chart-wrapper {
+            height: 350px;
+            position: relative;
+        }
+        
+        /* 参考标准说明 */
+        .reference-standards {
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .reference-standards h3 {
+            color: var(--primary-dark);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .reference-standards h3 i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+        
+        .standard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.8rem;
+            margin-top: 0.8rem;
+        }
+        
+        .standard-item {
+            padding: 0.8rem;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .standard-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.4rem;
+        }
+        
+        .standard-label {
+            font-size: 0.85rem;
+            color: var(--dark);
+            margin-bottom: 0.2rem;
+        }
+        
+        .standard-desc {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+        
+        .dimension-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .dimension-card-result {
+            padding: 1.2rem;
+            border-radius: var(--border-radius);
+            background-color: white;
+            border-top: 4px solid;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dimension-card-result:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
+        }
+        
+        .dimension-card-result::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+        
+        .dimension-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.8rem;
+        }
+        
+        .dimension-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--dark);
+            flex: 1;
+        }
+        
+        .dimension-score {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-left: 0.8rem;
+        }
+        
+        .dimension-bar-container {
+            margin: 1rem 0;
+        }
+        
+        .dimension-bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.4rem;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .dimension-bar {
+            height: 8px;
+            background-color: var(--gray-light);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .dimension-fill {
+            height: 100%;
+            border-radius: 4px;
+            position: relative;
+            transition: width 1s ease;
+        }
+        
+        .dimension-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%);
+        }
+        
+        .dimension-interpretation {
+            font-size: 0.85rem;
+            color: var(--gray);
+            line-height: 1.4;
+            padding-top: 0.6rem;
+            border-top: 1px solid var(--gray-light);
+        }
+        
+        .score-comparison {
+            background-color: #f9f9f9;
+            border-radius: var(--border-radius);
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+        }
+        
+        .score-comparison h3 {
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .score-comparison h3 i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.8rem;
+            min-width: 500px;
+        }
+        
+        .comparison-table th, .comparison-table td {
+            padding: 0.7rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-light);
+            font-size: 0.85rem;
+        }
+        
+        .comparison-table th {
+            background-color: #f0f0f0;
+            color: var(--primary-dark);
+            font-weight: 600;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+        }
+        
+        .comparison-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .comparison-table .score-cell {
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .recommendations {
+            margin-top: 1.5rem;
+        }
+        
+        .recommendation {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.2rem;
+            padding: 1.2rem;
+            background-color: white;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--secondary);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: var(--transition);
+        }
+        
+        .recommendation:hover {
+            transform: translateX(3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .recommendation-icon {
+            font-size: 1.3rem;
+            margin-right: 1rem;
+            color: var(--secondary);
+            min-width: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .recommendation-content h4 {
+            margin-bottom: 0.4rem;
+            color: var(--primary-dark);
+            font-size: 1rem;
+        }
+        
+        /* 优化心理援助资源板块 */
+        .emergency-resources {
+            background: linear-gradient(135deg, #fff8e1 0%, #fff3cd 100%);
+            border-left: 5px solid #ff9800;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-top: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.1);
+        }
+        
+        .emergency-resources::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffcc80' fill-opacity='0.2' fill-rule='evenodd'/%3E%3C/svg%3E");
+            opacity: 0.3;
+            z-index: 0;
+        }
+        
+        .emergency-resources h3 {
+            color: #e65100;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .emergency-resources h3 i {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+        
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .resource-item {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+            border: 1px solid #ffecb3;
+        }
+        
+        .resource-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: #ff9800;
+        }
+        
+        .resource-icon {
+            font-size: 1.5rem;
+            color: #ff9800;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .resource-icon i {
+            margin-right: 10px;
+        }
+        
+        .resource-title {
+            font-weight: 600;
+            color: #e65100;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .resource-desc {
+            font-size: 0.85rem;
+            color: var(--gray);
+            line-height: 1.4;
+        }
+        
+        /* 结果页面按钮容器 */
+        .result-buttons-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--gray-light);
+        }
+        
+        .result-btn {
+            padding: 0.8rem 1.5rem;
+            min-width: 140px;
+        }
+        
+        /* 保存状态提示 */
+        .save-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--secondary);
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .save-status.show {
+            transform: translateX(0);
+        }
+        
+        .save-status i {
+            margin-right: 8px;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: modalAppear 0.3s ease;
+        }
+        
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+            transition: var(--transition);
+        }
+        
+        .modal-close:hover {
+            color: var(--danger);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+        }
+        
+        .history-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .history-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-date {
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 0.3rem;
+        }
+        
+        .history-score {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: flex-end;
+        }
+        
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            header {
+                padding: 1.2rem 0;
+                margin-bottom: 1.2rem;
+            }
+            
+            h1 {
+                font-size: 1.4rem;
+            }
+            
+            .subtitle {
+                font-size: 0.85rem;
+            }
+            
+            .card {
+                padding: 1rem;
+                margin-bottom: 1.2rem;
+            }
+            
+            .dimensions-grid {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+            
+            .navigation-buttons {
+                grid-template-columns: 1fr;
+                gap: 0.6rem;
+                bottom: 10px;
+                padding: 0.7rem;
+                margin-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+            }
+            
+            .btn-save {
+                grid-column: span 1;
+            }
+            
+            .dimension-results {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .dimension-card-result {
+                padding: 1rem;
+            }
+            
+            .btn {
+                padding: 0.7rem 0.8rem;
+                font-size: 0.85rem;
+                min-height: 40px;
+            }
+            
+            .result-btn {
+                padding: 0.7rem 1rem;
+                min-width: 130px;
+            }
+            
+            .result-buttons-container {
+                flex-direction: column;
+                gap: 0.6rem;
+            }
+            
+            .result-buttons-container .btn {
+                width: 100%;
+            }
+            
+            .score-value {
+                font-size: 2.5rem;
+            }
+            
+            .score-details {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.8rem;
+            }
+            
+            .score-detail-item {
+                width: 100%;
+                max-width: 200px;
+            }
+            
+            .chart-wrapper {
+                height: 280px;
+            }
+            
+            .standard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .save-status {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                transform: translateY(-100%);
+            }
+            
+            .save-status.show {
+                transform: translateY(0);
+            }
+            
+            .rating-scale {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .rating-item {
+                padding: 0.5rem 0.3rem;
+            }
+            
+            .rating-value {
+                font-size: 1rem;
+            }
+            
+            .rating-label {
+                font-size: 0.7rem;
+            }
+            
+            .rating-desc {
+                font-size: 0.6rem;
+            }
+            
+            /* 移动端优化心理援助资源 */
+            .resource-grid {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+            
+            .emergency-resources {
+                padding: 1.2rem;
+            }
+            
+            .modal-content {
+                width: 95%;
+                max-height: 85vh;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 12px;
+            }
+            
+            h1 {
+                font-size: 1.2rem;
+            }
+            
+            .logo i {
+                font-size: 1.8rem;
+            }
+            
+            .card {
+                padding: 0.9rem;
+            }
+            
+            .section-title {
+                font-size: 1.1rem;
+            }
+            
+            .question-text {
+                font-size: 0.9rem;
+            }
+            
+            .option {
+                padding: 0.7rem;
+            }
+            
+            .option-text {
+                font-size: 0.85rem;
+            }
+            
+            .comparison-table {
+                font-size: 0.75rem;
+            }
+            
+            .comparison-table th, .comparison-table td {
+                padding: 0.5rem;
+                font-size: 0.75rem;
+            }
+            
+            .score-value {
+                font-size: 2.2rem;
+            }
+            
+            .dimension-score {
+                font-size: 1.2rem;
+            }
+            
+            .chart-wrapper {
+                height: 230px;
+            }
+        }
+        
+        /* 夜间模式支持 */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: #121212;
+                color: #e0e0e0;
+            }
+            
+            .card {
+                background-color: #1e1e1e;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            }
+            
+            .dimension-card, .guidelines, .question-card {
+                background-color: #252525;
+            }
+            
+            .option {
+                background-color: #2a2a2a;
+                border-color: #444;
+            }
+            
+            .option:hover {
+                background-color: #333;
+            }
+            
+            .option.selected {
+                background-color: #3a3a5a;
+                border-color: var(--primary);
+            }
+            
+            .score-comparison {
+                background-color: #252525;
+            }
+            
+            .comparison-table th {
+                background-color: #333;
+                color: #e0e0e0;
+            }
+            
+            .comparison-table tr:hover {
+                background-color: #383838;
+            }
+            
+            .score-summary {
+                background: linear-gradient(135deg, #1a2b3c 0%, #2c3e50 100%);
+            }
+            
+            .dimension-card-result {
+                background-color: #252525;
+            }
+            
+            .recommendation {
+                background-color: #252525;
+            }
+            
+            .chart-container {
+                background-color: #252525;
+            }
+            
+            .reference-standards {
+                background-color: #252525;
+            }
+            
+            .standard-item {
+                background-color: #2a2a2a;
+            }
+            
+            .emergency-resources {
+                background: linear-gradient(135deg, #2a2100 0%, #3d2f00 100%);
+                border-left-color: #ff9800;
+            }
+            
+            .resource-item {
+                background-color: rgba(30, 30, 30, 0.9);
+                border-color: #5d4037;
+            }
+            
+            .modal-content {
+                background-color: #252525;
+                color: #e0e0e0;
+            }
+            
+            .modal-header {
+                border-bottom-color: #444;
+            }
+            
+            .history-item:hover {
+                background-color: #333;
+            }
+        }
+        
+        /* 加载动画 */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 保存状态提示 -->
+    <div id="save-status" class="save-status">
+        <i class="fas fa-check-circle"></i>
+        <span>进度已保存</span>
+    </div>
+    
+    <!-- 历史记录模态框 -->
+    <div id="history-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-history"></i> 历史测评记录</h3>
+                <button class="modal-close" id="close-history-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="history-list" id="history-list">
+                    <!-- 历史记录将通过JavaScript动态加载 -->
+                </div>
+                <div class="modal-actions">
+                    <button id="import-results-btn" class="btn btn-secondary">
+                        <i class="fas fa-file-import"></i> 导入结果
+                    </button>
+                    <button id="clear-history-btn" class="btn btn-secondary">
+                        <i class="fas fa-trash"></i> 清空历史
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 头部 -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <h1>SCL-90心理健康自评量表</h1>
+                </div>
+                <p class="subtitle">国际公认的心理健康测评工具，包含90个项目，评估10个心理症状维度</p>
+                
+                <div class="disclaimer">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span><strong>测评说明：</strong>本量表包含90个问题，评估过去一周内的情况。请根据您的真实感受选择最符合的选项，结果仅供参考，不能替代专业诊断。</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- 介绍页面 -->
+        <section id="intro-container" class="card">
+            <h2 class="section-title"><i class="fas fa-info-circle"></i> SCL-90测评介绍</h2>
+            
+            <div class="intro-content">
+                <div class="intro-section">
+                    <h3><i class="fas fa-clipboard-check"></i> 量表简介</h3>
+                    <p>SCL-90（症状自评量表-90项）是世界上最著名的心理健康测试量表之一，广泛应用于临床心理学和精神医学领域。该量表包含90个项目，涵盖广泛的心理健康症状。</p>
+                </div>
+                
+                <div class="intro-section">
+                    <h3><i class="fas fa-list-ol"></i> 测评维度</h3>
+                    <p>SCL-90评估10个主要心理症状维度，每个维度反映特定方面的心理健康状况：</p>
+                    
+                    <div class="dimensions-grid">
+                        <div class="dimension-card">
+                            <h4>1. 躯体化</h4>
+                            <p>反映主观的躯体不适感，包括心血管、胃肠道、呼吸等系统的不适，以及头痛、背痛、肌肉酸痛等躯体症状。</p>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>2. 强迫症状</h4>
+                            <p>反映那些明知没有必要，但又无法摆脱的无意义的思想、冲动和行为。</p>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>3. 人际关系敏感</h4>
+                            <p>反映个人的不自在感和自卑感，尤其是在与他人相比较时更为突出。</p>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>4. 抑郁</h4>
+                            <p>反映与临床上抑郁症状群相联系的广泛概念，包括心境低落、生活兴趣减退等。</p>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>5. 焦虑</h4>
+                            <p>反映临床上明显与焦虑症状相联系的精神症状及体验。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="intro-section">
+                    <h3><i class="fas fa-clock"></i> 测评说明</h3>
+                    <p>本测评包含90个问题，预计需要15-20分钟完成。请根据您<strong>最近一周</strong>（包括测评当天）的实际情况和感受，选择最符合的答案。</p>
+                    <p style="margin-top: 0.8rem;"><strong>自动保存：</strong>您的测评进度会自动保存，即使中途退出，下次也可以继续完成。</p>
+                </div>
+                
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <button id="start-assessment" class="btn btn-primary" style="padding: 0.9rem 2rem; font-size: 0.95rem;">
+                        <i class="fas fa-play-circle"></i> 开始SCL-90测评
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 测评页面 -->
+        <section id="assessment-container" class="card" style="display: none;">
+            <div class="assessment-info">
+                <h2 class="assessment-title">SCL-90症状自评量表</h2>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>测评进度</span>
+                        <span id="progress-text">0/90</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="guidelines">
+                <h4><i class="fas fa-clipboard-list"></i> 评分说明</h4>
+                <p>请根据<strong>最近一周内</strong>下列问题影响您或使您感到苦恼的程度，选择最符合的选项：</p>
+                
+                <div class="rating-scale">
+                    <div class="rating-item">
+                        <div class="rating-value">1</div>
+                        <div class="rating-label">没有</div>
+                        <div class="rating-desc">自觉并无该问题</div>
+                    </div>
+                    <div class="rating-item">
+                        <div class="rating-value">2</div>
+                        <div class="rating-label">很轻</div>
+                        <div class="rating-desc">自觉有该问题，但不严重</div>
+                    </div>
+                    <div class="rating-item">
+                        <div class="rating-value">3</div>
+                        <div class="rating-label">中等</div>
+                        <div class="rating-desc">有该症状，程度为轻到中度</div>
+                    </div>
+                    <div class="rating-item">
+                        <div class="rating-value">4</div>
+                        <div class="rating-label">偏重</div>
+                        <div class="rating-desc">常有该症状，程度为中到严重</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="question-area" class="question-container">
+                <!-- 问题将通过JavaScript动态加载 -->
+            </div>
+            
+            <div class="navigation-buttons">
+                <button id="prev-btn" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> 上一题
+                </button>
+                <button id="next-btn" class="btn btn-primary">
+                    下一题 <i class="fas fa-arrow-right"></i>
+                </button>
+                <button id="save-btn" class="btn btn-save">
+                    <i class="fas fa-save"></i> 保存进度
+                </button>
+                <button id="submit-btn" class="btn btn-success" style="display: none; grid-column: span 2;">
+                    <i class="fas fa-check-circle"></i> 提交测评
+                </button>
+            </div>
+        </section>
+        
+        <!-- 结果页面 -->
+        <section id="result-container" class="card result-container">
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> SCL-90测评结果</h2>
+            
+            <div class="score-summary">
+                <h3>您的总体症状指数</h3>
+                <div class="score-value" id="total-score">0.00</div>
+                <p class="score-label">总症状指数 (GSI) = 总分 / 90</p>
+                <div class="risk-indicator" id="risk-level">
+                    <!-- 风险等级将通过JavaScript动态设置 -->
+                </div>
+                <p id="score-interpretation" style="margin-top: 1rem; max-width: 600px; margin-left: auto; margin-right: auto; font-size: 0.9rem;">
+                    <!-- 解释将通过JavaScript动态设置 -->
+                </p>
+                
+                <div class="score-details" id="score-details">
+                    <!-- 分数详情将通过JavaScript动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 参考标准说明 -->
+            <div class="reference-standards">
+                <h3><i class="fas fa-balance-scale"></i> 参考标准说明</h3>
+                <p>SCL-90量表采用5级评分制，每个维度得分反映相应症状的严重程度。以下为得分解释参考标准：</p>
+                
+                <div class="standard-grid">
+                    <div class="standard-item">
+                        <div class="standard-value">&lt; 1.5</div>
+                        <div class="standard-label">正常范围</div>
+                        <div class="standard-desc">无明显心理困扰</div>
+                    </div>
+                    <div class="standard-item">
+                        <div class="standard-value">1.5 - 2.5</div>
+                        <div class="standard-label">轻度症状</div>
+                        <div class="standard-desc">可能存在轻度心理困扰</div>
+                    </div>
+                    <div class="standard-item">
+                        <div class="standard-value">2.5 - 3.5</div>
+                        <div class="standard-label">中度症状</div>
+                        <div class="standard-desc">可能存在中度心理困扰</div>
+                    </div>
+                    <div class="standard-item">
+                        <div class="standard-value">&gt; 3.5</div>
+                        <div class="standard-label">重度症状</div>
+                        <div class="standard-desc">可能存在重度心理困扰</div>
+                    </div>
+                </div>
+                
+                <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--gray);">
+                    <i class="fas fa-info-circle"></i> 注：中国常模显示，总分超过160分或任一因子分超过2分，提示可能存在心理问题。
+                </p>
+            </div>
+            
+            <!-- 维度分布图表 -->
+            <div class="chart-container">
+                <h3 class="chart-title"><i class="fas fa-chart-bar"></i> 各维度症状分布</h3>
+                <div class="chart-wrapper">
+                    <canvas id="dimension-chart"></canvas>
+                </div>
+            </div>
+            
+            <h3 style="margin-bottom: 1rem;">各维度详细分析</h3>
+            <div class="dimension-results" id="dimension-results">
+                <!-- 维度结果将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="score-comparison">
+                <h3><i class="fas fa-chart-bar"></i> 症状维度得分对比</h3>
+                <div style="overflow-x: auto;">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>症状维度</th>
+                                <th>您的得分</th>
+                                <th>参考标准</th>
+                                <th>结果解释</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-table-body">
+                            <!-- 对比表格将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="recommendations">
+                <h3 class="section-title"><i class="fas fa-hands-helping"></i> 个性化建议</h3>
+                <div id="recommendations-list">
+                    <!-- 建议将通过JavaScript动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 优化后的心理援助资源板块 -->
+            <div class="emergency-resources">
+                <h3><i class="fas fa-life-ring"></i> 心理援助与紧急资源</h3>
+                <p>如果您感到极度痛苦或需要即时帮助，以下资源可能对您有用：</p>
+                
+                <div class="resource-grid">
+                    <div class="resource-item">
+                        <div class="resource-icon">
+                            <i class="fas fa-phone-alt"></i>
+                            <span>全国心理援助热线</span>
+                        </div>
+                        <div class="resource-title">12320-5</div>
+                        <div class="resource-desc">卫生健康热线心理援助分线，提供专业心理支持</div>
+                    </div>
+                    
+                    <div class="resource-item">
+                        <div class="resource-icon">
+                            <i class="fas fa-hospital"></i>
+                            <span>北京心理危机干预中心</span>
+                        </div>
+                        <div class="resource-title">010-82951332</div>
+                        <div class="resource-desc">24小时心理危机干预与咨询服务</div>
+                    </div>
+                    
+                    <div class="resource-item">
+                        <div class="resource-icon">
+                            <i class="fas fa-heart"></i>
+                            <span>希望24热线</span>
+                        </div>
+                        <div class="resource-title">400-161-9995</div>
+                        <div class="resource-desc">生命教育与危机干预热线，全天候服务</div>
+                    </div>
+                    
+                    <div class="resource-item">
+                        <div class="resource-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>当地精神卫生中心</span>
+                        </div>
+                        <div class="resource-title">查询当地机构</div>
+                        <div class="resource-desc">各地精神卫生服务机构提供面对面专业服务</div>
+                    </div>
+                    
+                    <div class="resource-item">
+                        <div class="resource-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>紧急情况</span>
+                        </div>
+                        <div class="resource-title">110 / 120</div>
+                        <div class="resource-desc">立即拨打110或前往最近医院的急诊科</div>
+                    </div>
+                    
+                    <div class="resource-item">
+                        <div class="resource-icon">
+                            <i class="fas fa-comments"></i>
+                            <span>在线心理支持</span>
+                        </div>
+                        <div class="resource-title">专业平台</div>
+                        <div class="resource-desc">壹心理、简单心理等平台提供在线心理咨询</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 结果页面按钮 -->
+            <div class="result-buttons-container">
+                <button id="restart-btn" class="btn btn-primary result-btn">
+                    <i class="fas fa-redo"></i> 重新测评
+                </button>
+                <button id="save-result-btn" class="btn btn-secondary result-btn">
+                    <i class="fas fa-save"></i> 保存结果
+                </button>
+                <button id="view-saved-btn" class="btn btn-secondary result-btn">
+                    <i class="fas fa-history"></i> 查看历史
+                </button>
+            </div>
+        </section>
+    </div>
+    
+    <footer style="text-align: center; padding: 1rem 0; color: var(--gray); font-size: 0.85rem;">
+        <div class="container">
+            <p>© 2025 SCL-90心理健康症状自评量表 | 本工具基于SCL-90量表开发，结果仅供参考，不能替代专业诊断</p>
+            <p style="margin-top: 0.5rem;">所有测评数据均在本地处理，不会上传至任何服务器，保护您的隐私安全</p>
+        </div>
+    </footer>
+
+    <!-- 隐藏的文件输入用于导入 -->
+    <input type="file" id="import-file" accept=".json" style="display: none;">
+
+    <script>
+        // SCL-90问题数据 - 包含90个问题和10个维度
+        const scl90Questions = [
+            // 维度1: 躯体化 (1-12题)
+            { id: 1, text: "头痛", dimension: "躯体化", factor: 1 },
+            { id: 2, text: "神经过敏，心中不踏实", dimension: "焦虑", factor: 5 },
+            { id: 3, text: "头脑中有不必要的想法或字句盘旋", dimension: "强迫症状", factor: 2 },
+            { id: 4, text: "头昏或昏倒", dimension: "躯体化", factor: 1 },
+            { id: 5, text: "对异性的兴趣减退", dimension: "抑郁", factor: 4 },
+            { id: 6, text: "对旁人责备求全", dimension: "人际关系敏感", factor: 3 },
+            { id: 7, text: "感到别人能控制您的思想", dimension: "精神病性", factor: 9 },
+            { id: 8, text: "责怪别人制造麻烦", dimension: "敌对", factor: 6 },
+            { id: 9, text: "忘性大", dimension: "强迫症状", factor: 2 },
+            { id: 10, text: "担心自己的衣饰整齐及仪态的端正", dimension: "强迫症状", factor: 2 },
+            { id: 11, text: "容易烦恼和激动", dimension: "敌对", factor: 6 },
+            { id: 12, text: "胸痛", dimension: "躯体化", factor: 1 },
+            { id: 13, text: "害怕空旷的场所或街道", dimension: "恐怖", factor: 7 },
+            { id: 14, text: "感到自己的精力下降，活动减慢", dimension: "抑郁", factor: 4 },
+            { id: 15, text: "想结束自己的生命", dimension: "抑郁", factor: 4 },
+            { id: 16, text: "听到旁人听不到的声音", dimension: "精神病性", factor: 9 },
+            { id: 17, text: "发抖", dimension: "焦虑", factor: 5 },
+            { id: 18, text: "感到大多数人都不可信任", dimension: "偏执", factor: 8 },
+            { id: 19, text: "胃口不好", dimension: "其他", factor: 10 },
+            { id: 20, text: "容易哭泣", dimension: "抑郁", factor: 4 },
+            { id: 21, text: "同异性相处时感到害羞不自在", dimension: "人际关系敏感", factor: 3 },
+            { id: 22, text: "感到受骗、中了圈套或有人想抓住您", dimension: "偏执", factor: 8 },
+            { id: 23, text: "无缘无故地突然感到害怕", dimension: "焦虑", factor: 5 },
+            { id: 24, text: "自己不能控制地大发脾气", dimension: "敌对", factor: 6 },
+            { id: 25, text: "怕单独出门", dimension: "恐怖", factor: 7 },
+            { id: 26, text: "经常责怪自己", dimension: "抑郁", factor: 4 },
+            { id: 27, text: "腰痛", dimension: "躯体化", factor: 1 },
+            { id: 28, text: "感到难以完成任务", dimension: "抑郁", factor: 4 },
+            { id: 29, text: "感到孤独", dimension: "抑郁", factor: 4 },
+            { id: 30, text: "感到苦闷", dimension: "抑郁", factor: 4 },
+            { id: 31, text: "过分担忧", dimension: "焦虑", factor: 5 },
+            { id: 32, text: "对事物不感兴趣", dimension: "抑郁", factor: 4 },
+            { id: 33, text: "感到害怕", dimension: "恐怖", factor: 7 },
+            { id: 34, text: "您的感情容易受到伤害", dimension: "人际关系敏感", factor: 3 },
+            { id: 35, text: "旁人能知道您的私下想法", dimension: "精神病性", factor: 9 },
+            { id: 36, text: "感到别人不理解您、不同情您", dimension: "人际关系敏感", factor: 3 },
+            { id: 37, text: "感到人们对您不友好，不喜欢您", dimension: "人际关系敏感", factor: 3 },
+            { id: 38, text: "做事必须做得很慢以保证做得正确", dimension: "强迫症状", factor: 2 },
+            { id: 39, text: "心跳得很厉害", dimension: "焦虑", factor: 5 },
+            { id: 40, text: "恶心或胃部不舒服", dimension: "躯体化", factor: 1 },
+            { id: 41, text: "感到比不上他人", dimension: "人际关系敏感", factor: 3 },
+            { id: 42, text: "肌肉酸痛", dimension: "躯体化", factor: 1 },
+            { id: 43, text: "感到有人在监视您、谈论您", dimension: "偏执", factor: 8 },
+            { id: 44, text: "难以入睡", dimension: "其他", factor: 10 },
+            { id: 45, text: "做事必须反复检查", dimension: "强迫症状", factor: 2 },
+            { id: 46, text: "难以作出决定", dimension: "强迫症状", factor: 2 },
+            { id: 47, text: "怕乘电车、公共汽车、地铁或火车", dimension: "恐怖", factor: 7 },
+            { id: 48, text: "呼吸有困难", dimension: "焦虑", factor: 5 },
+            { id: 49, text: "一阵阵发冷或发热", dimension: "躯体化", factor: 1 },
+            { id: 50, text: "因为感到害怕而避开某些东西、场合或活动", dimension: "恐怖", factor: 7 },
+            { id: 51, text: "脑子变空了", dimension: "抑郁", factor: 4 },
+            { id: 52, text: "身体发麻或刺痛", dimension: "躯体化", factor: 1 },
+            { id: 53, text: "喉咙有梗塞感", dimension: "焦虑", factor: 5 },
+            { id: 54, text: "感到前途没有希望", dimension: "抑郁", factor: 4 },
+            { id: 55, text: "不能集中注意力", dimension: "强迫症状", factor: 2 },
+            { id: 56, text: "感到身体的某一部分软弱无力", dimension: "躯体化", factor: 1 },
+            { id: 57, text: "感到紧张或容易紧张", dimension: "焦虑", factor: 5 },
+            { id: 58, text: "感到手或脚发重", dimension: "躯体化", factor: 1 },
+            { id: 59, text: "想到死亡的事", dimension: "抑郁", factor: 4 },
+            { id: 60, text: "吃得太多", dimension: "其他", factor: 10 },
+            { id: 61, text: "当别人看着您或谈论您时感到不自在", dimension: "人际关系敏感", factor: 3 },
+            { id: 62, text: "有一些不属于您自己的想法", dimension: "精神病性", factor: 9 },
+            { id: 63, text: "有想打人或伤害他人的冲动", dimension: "敌对", factor: 6 },
+            { id: 64, text: "醒得太早", dimension: "其他", factor: 10 },
+            { id: 65, text: "必须反复洗手、点数目或触摸某些东西", dimension: "强迫症状", factor: 2 },
+            { id: 66, text: "睡得不稳不深", dimension: "其他", factor: 10 },
+            { id: 67, text: "有想摔坏或破坏东西的冲动", dimension: "敌对", factor: 6 },
+            { id: 68, text: "有一些别人没有的想法或念头", dimension: "精神病性", factor: 9 },
+            { id: 69, text: "感到对别人神经过敏", dimension: "人际关系敏感", factor: 3 },
+            { id: 70, text: "在商店或电影院等人多的地方感到不自在", dimension: "恐怖", factor: 7 },
+            { id: 71, text: "感到任何事情都很困难", dimension: "抑郁", factor: 4 },
+            { id: 72, text: "一阵阵恐惧或惊恐", dimension: "焦虑", factor: 5 },
+            { id: 73, text: "感到在公共场合吃东西很不舒服", dimension: "恐怖", factor: 7 },
+            { id: 74, text: "经常与人争论", dimension: "敌对", factor: 6 },
+            { id: 75, text: "单独一人时神经很紧张", dimension: "焦虑", factor: 5 },
+            { id: 76, text: "别人对您的成绩没有作出恰当的评价", dimension: "偏执", factor: 8 },
+            { id: 77, text: "即使和别人在一起也感到孤单", dimension: "抑郁", factor: 4 },
+            { id: 78, text: "感到坐立不安心神不定", dimension: "焦虑", factor: 5 },
+            { id: 79, text: "感到自己没有什么价值", dimension: "抑郁", factor: 4 },
+            { id: 80, text: "感到熟悉的东西变成陌生或不像是真的", dimension: "精神病性", factor: 9 },
+            { id: 81, text: "大叫或摔东西", dimension: "敌对", factor: 6 },
+            { id: 82, text: "害怕会在公共场合昏倒", dimension: "恐怖", factor: 7 },
+            { id: 83, text: "感到别人想占您的便宜", dimension: "偏执", factor: 8 },
+            { id: 84, text: "为一些有关性的想法而很苦恼", dimension: "其他", factor: 10 },
+            { id: 85, text: "您认为应该因为自己的过错而受到惩罚", dimension: "抑郁", factor: 4 },
+            { id: 86, text: "感到要很快把事情做完", dimension: "强迫症状", factor: 2 },
+            { id: 87, text: "感到自己的身体有严重问题", dimension: "躯体化", factor: 1 },
+            { id: 88, text: "从未感到和其他人很亲近", dimension: "人际关系敏感", factor: 3 },
+            { id: 89, text: "感到自己有罪", dimension: "抑郁", factor: 4 },
+            { id: 90, text: "感到自己的脑子有毛病", dimension: "精神病性", factor: 9 }
+        ];
+
+        // 维度信息
+        const dimensions = {
+            1: { name: "躯体化", items: [1, 4, 12, 27, 40, 42, 48, 49, 52, 53, 56, 58], description: "反映主观的身体不适感" },
+            2: { name: "强迫症状", items: [3, 9, 10, 28, 38, 45, 46, 51, 55, 65], description: "反映无意义的思想、冲动和行为" },
+            3: { name: "人际关系敏感", items: [6, 21, 34, 36, 37, 41, 61, 69, 73], description: "反映人际交往中的自卑感和不自在" },
+            4: { name: "抑郁", items: [5, 14, 15, 20, 22, 26, 29, 30, 31, 32, 54, 71, 79], description: "反映心境低落、兴趣减退等抑郁症状" },
+            5: { name: "焦虑", items: [2, 17, 23, 33, 39, 57, 72, 78, 80, 86], description: "反映紧张、恐惧、焦虑等情绪" },
+            6: { name: "敌对", items: [11, 24, 63, 67, 74, 81], description: "反映敌对的情绪、思想或行为" },
+            7: { name: "恐怖", items: [13, 25, 47, 50, 70, 75, 82], description: "反映对特定场景或事物的恐惧" },
+            8: { name: "偏执", items: [8, 18, 43, 68, 76, 83], description: "反映猜疑、关系妄想等偏执思维" },
+            9: { name: "精神病性", items: [7, 16, 35, 62, 77, 84, 85, 87, 88, 90], description: "反映幻听、思维播散等精神病性症状" },
+            10: { name: "其他", items: [19, 44, 59, 60, 64, 66, 89], description: "反映睡眠、饮食等一般情况" }
+        };
+
+        // 维度颜色
+        const dimensionColors = {
+            1: "#5d6bc4", // 躯体化 - 蓝色
+            2: "#4db6ac", // 强迫症状 - 青色
+            3: "#ffb74d", // 人际关系敏感 - 橙色
+            4: "#ef5350", // 抑郁 - 红色
+            5: "#ab47bc", // 焦虑 - 紫色
+            6: "#26a69a", // 敌对 - 深青色
+            7: "#42a5f5", // 恐怖 - 浅蓝色
+            8: "#7e57c2", // 偏执 - 深紫色
+            9: "#ff7043", // 精神病性 - 珊瑚色
+            10: "#78909c"  // 其他 - 灰色
+        };
+
+        // 应用状态
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(90).fill(null);
+        let assessmentResults = {
+            totalScore: 0,
+            gsi: 0,
+            pst: 0,
+            psdi: 0,
+            dimensionScores: {},
+            riskLevel: "low",
+            riskText: "",
+            interpretation: "",
+            recommendations: [],
+            timestamp: null,
+            date: ""
+        };
+
+        // Chart.js 图表实例
+        let dimensionChart = null;
+
+        // DOM元素
+        const introContainer = document.getElementById('intro-container');
+        const assessmentContainer = document.getElementById('assessment-container');
+        const resultContainer = document.getElementById('result-container');
+        const startBtn = document.getElementById('start-assessment');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const saveResultBtn = document.getElementById('save-result-btn');
+        const viewSavedBtn = document.getElementById('view-saved-btn');
+        const questionArea = document.getElementById('question-area');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const saveStatus = document.getElementById('save-status');
+        const historyModal = document.getElementById('history-modal');
+        const closeHistoryModal = document.getElementById('close-history-modal');
+        const historyList = document.getElementById('history-list');
+        const importResultsBtn = document.getElementById('import-results-btn');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+        const importFileInput = document.getElementById('import-file');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 开始测评按钮
+            startBtn.addEventListener('click', startAssessment);
+            
+            // 上一题按钮
+            prevBtn.addEventListener('click', showPreviousQuestion);
+            
+            // 下一题按钮
+            nextBtn.addEventListener('click', showNextQuestion);
+            
+            // 提交按钮
+            submitBtn.addEventListener('click', submitAssessment);
+            
+            // 保存按钮
+            saveBtn.addEventListener('click', saveProgress);
+            
+            // 重新测评按钮
+            restartBtn.addEventListener('click', restartAssessment);
+            
+            // 保存结果按钮
+            saveResultBtn.addEventListener('click', saveResultsToLocal);
+            
+            // 查看历史按钮
+            viewSavedBtn.addEventListener('click', showHistoryModal);
+            
+            // 关闭历史模态框
+            closeHistoryModal.addEventListener('click', closeModal);
+            
+            // 点击模态框外部关闭
+            historyModal.addEventListener('click', function(e) {
+                if (e.target === historyModal) {
+                    closeModal();
+                }
+            });
+            
+            // 导入结果按钮
+            importResultsBtn.addEventListener('click', function() {
+                importFileInput.click();
+            });
+            
+            // 文件选择事件
+            importFileInput.addEventListener('change', importResultsFromFile);
+            
+            // 清空历史按钮
+            clearHistoryBtn.addEventListener('click', clearHistory);
+            
+            // 尝试恢复保存的进度
+            loadProgress();
+            
+            // 检查是否有保存的历史结果
+            checkSavedResults();
+            
+            // 监听页面可见性变化，离开页面时自动保存
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'hidden') {
+                    autoSaveProgress();
+                }
+            });
+            
+            // 监听页面卸载事件
+            window.addEventListener('beforeunload', function(e) {
+                if (assessmentContainer.style.display !== 'none') {
+                    autoSaveProgress();
+                }
+            });
+            
+            // 初始化历史记录显示
+            updateHistoryList();
+        });
+
+        // 显示历史模态框
+        function showHistoryModal() {
+            historyModal.style.display = 'flex';
+            updateHistoryList();
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            historyModal.style.display = 'none';
+        }
+
+        // 更新历史记录列表
+        function updateHistoryList() {
+            const savedResults = getSavedResults();
+            historyList.innerHTML = '';
+            
+            if (savedResults.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 2rem;">暂无历史记录</p>';
+                return;
+            }
+            
+            savedResults.forEach((result, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div class="history-date">
+                        <i class="far fa-calendar-alt"></i> ${result.date}
+                    </div>
+                    <div class="history-score">
+                        总症状指数: <strong>${result.results.gsi.toFixed(2)}</strong> | 
+                        总分: <strong>${result.results.totalScore}</strong> | 
+                        评估: <span class="${getRiskClass(result.results.riskLevel)}">${result.results.riskText}</span>
+                    </div>
+                `;
+                
+                historyItem.addEventListener('click', function() {
+                    loadSavedResult(result);
+                    closeModal();
+                });
+                
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        // 获取风险等级对应的CSS类
+        function getRiskClass(riskLevel) {
+            switch(riskLevel) {
+                case 'low': return 'risk-low';
+                case 'moderate': return 'risk-moderate';
+                case 'high': return 'risk-high';
+                default: return '';
+            }
+        }
+
+        // 开始测评
+        function startAssessment() {
+            // 显示测评区域，隐藏介绍区域
+            introContainer.style.display = 'none';
+            assessmentContainer.style.display = 'block';
+            resultContainer.style.display = 'none';
+            
+            // 重置问题索引
+            currentQuestionIndex = 0;
+            
+            // 显示第一个问题
+            showQuestion(currentQuestionIndex);
+            
+            // 更新进度
+            updateProgress();
+        }
+
+        // 显示问题
+        function showQuestion(index) {
+            const question = scl90Questions[index];
+            const questionNumber = index + 1;
+            
+            // 构建问题HTML
+            let questionHTML = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <div class="question-number">问题 ${questionNumber} / 90</div>
+                        <div class="question-dimension">${question.dimension}</div>
+                    </div>
+                    <div class="question-text">${question.text}</div>
+                    <div class="options-container">
+            `;
+            
+            const options = [
+                { value: 1, text: "没有", description: "自觉并无该问题" },
+                { value: 2, text: "很轻", description: "自觉有该问题，但发生并不频繁、不严重" },
+                { value: 3, text: "中等", description: "自觉有该症状，其严重程度为轻到中度" },
+                { value: 4, text: "偏重", description: "自觉常有该症状，其程度为中到严重" },
+                { value: 5, text: "严重", description: "自觉该症状的频度和强度都十分严重" }
+            ];
+            
+            options.forEach((option, optionIndex) => {
+                const isSelected = userAnswers[index] === option.value;
+                questionHTML += `
+                    <div class="option ${isSelected ? 'selected' : ''}" data-value="${option.value}">
+                        <div class="option-value">${option.value}</div>
+                        <div class="option-text">${option.text}</div>
+                    </div>
+                `;
+            });
+            
+            questionHTML += `</div></div>`;
+            
+            // 插入问题区域
+            questionArea.innerHTML = questionHTML;
+            
+            // 为选项添加点击事件
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除同一问题下其他选项的选中状态
+                    this.parentElement.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // 选中当前选项
+                    this.classList.add('selected');
+                    
+                    // 保存答案
+                    const selectedValue = parseInt(this.dataset.value);
+                    userAnswers[index] = selectedValue;
+                    
+                    // 更新按钮状态
+                    updateNavigationButtons();
+                    
+                    // 自动保存进度
+                    autoSaveProgress();
+                });
+            });
+            
+            // 更新导航按钮
+            updateNavigationButtons();
+        }
+
+        // 显示上一题
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+                updateProgress();
+            }
+        }
+
+        // 显示下一题
+        function showNextQuestion() {
+            // 确保当前问题已回答
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert('请先选择答案再继续');
+                return;
+            }
+            
+            // 如果是最后一题，显示提交按钮
+            if (currentQuestionIndex === scl90Questions.length - 1) {
+                // 这是最后一题，下一步将提交
+                showQuestion(currentQuestionIndex);
+                updateNavigationButtons();
+            } else {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+                updateProgress();
+            }
+        }
+
+        // 更新导航按钮状态
+        function updateNavigationButtons() {
+            // 上一题按钮
+            prevBtn.style.display = currentQuestionIndex === 0 ? 'none' : 'flex';
+            
+            // 下一题/提交按钮
+            if (currentQuestionIndex === scl90Questions.length - 1) {
+                // 最后一题，显示提交按钮
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'flex';
+                saveBtn.style.display = 'none';
+                
+                // 检查是否已回答
+                submitBtn.disabled = userAnswers[currentQuestionIndex] === null;
+            } else {
+                // 不是最后一题，显示下一题按钮
+                nextBtn.style.display = 'flex';
+                submitBtn.style.display = 'none';
+                saveBtn.style.display = 'flex';
+                
+                // 检查是否已回答
+                nextBtn.disabled = userAnswers[currentQuestionIndex] === null;
+            }
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / scl90Questions.length) * 100;
+            
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${currentQuestionIndex + 1} / 90`;
+        }
+
+        // 自动保存进度（静默保存）
+        function autoSaveProgress() {
+            try {
+                const progress = {
+                    currentQuestionIndex: currentQuestionIndex,
+                    userAnswers: userAnswers,
+                    timestamp: new Date().getTime()
+                };
+                
+                localStorage.setItem('scl90_progress', JSON.stringify(progress));
+            } catch (e) {
+                console.warn("自动保存失败:", e);
+            }
+        }
+
+        // 手动保存进度
+        function saveProgress() {
+            try {
+                autoSaveProgress();
+                
+                // 显示保存状态提示
+                showSaveStatus("进度已保存");
+                
+                // 更新保存按钮状态
+                saveBtn.classList.add('saved');
+                saveBtn.innerHTML = '<i class="fas fa-check"></i> 已保存';
+                
+                // 3秒后恢复按钮状态
+                setTimeout(() => {
+                    saveBtn.classList.remove('saved');
+                    saveBtn.innerHTML = '<i class="fas fa-save"></i> 保存进度';
+                }, 3000);
+            } catch (e) {
+                showSaveStatus("保存失败，请检查存储空间");
+                console.error("保存进度失败:", e);
+            }
+        }
+
+        // 显示保存状态提示
+        function showSaveStatus(message) {
+            saveStatus.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            saveStatus.classList.add('show');
+            
+            // 3秒后隐藏提示
+            setTimeout(() => {
+                saveStatus.classList.remove('show');
+            }, 3000);
+        }
+
+        // 从本地存储加载进度
+        function loadProgress() {
+            try {
+                const savedProgress = localStorage.getItem('scl90_progress');
+                
+                if (savedProgress) {
+                    const progress = JSON.parse(savedProgress);
+                    const now = new Date().getTime();
+                    const oneWeek = 7 * 24 * 60 * 60 * 1000;
+                    
+                    // 如果保存时间在一周内，则恢复进度
+                    if (now - progress.timestamp < oneWeek) {
+                        currentQuestionIndex = progress.currentQuestionIndex;
+                        userAnswers = progress.userAnswers;
+                        
+                        // 显示恢复提示
+                        const confirmRestore = confirm("检测到有未完成的测评，是否恢复上次的进度？");
+                        
+                        if (confirmRestore) {
+                            // 显示测评区域，隐藏介绍区域
+                            introContainer.style.display = 'none';
+                            assessmentContainer.style.display = 'block';
+                            resultContainer.style.display = 'none';
+                            
+                            // 显示问题
+                            showQuestion(currentQuestionIndex);
+                            updateProgress();
+                        } else {
+                            // 清除保存的进度
+                            localStorage.removeItem('scl90_progress');
+                            resetAssessment();
+                        }
+                    } else {
+                        // 清除过期的进度
+                        localStorage.removeItem('scl90_progress');
+                        resetAssessment();
+                    }
+                }
+            } catch (e) {
+                console.error("加载进度失败:", e);
+                resetAssessment();
+            }
+        }
+
+        // 提交测评
+        function submitAssessment() {
+            if (!validateAllQuestionsAnswered()) {
+                alert('请回答所有问题后再提交测评');
+                return;
+            }
+            
+            // 计算分数
+            calculateResults();
+            
+            // 显示结果，隐藏测评区域
+            assessmentContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            // 显示结果
+            displayResults();
+            
+            // 清除保存的进度
+            localStorage.removeItem('scl90_progress');
+        }
+
+        // 验证所有问题是否已回答
+        function validateAllQuestionsAnswered() {
+            for (let i = 0; i < userAnswers.length; i++) {
+                if (userAnswers[i] === null) {
+                    // 跳转到未回答的问题
+                    currentQuestionIndex = i;
+                    showQuestion(currentQuestionIndex);
+                    updateProgress();
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // 计算结果
+        function calculateResults() {
+            // 计算总分
+            let totalScore = 0;
+            let positiveItems = 0;
+            
+            userAnswers.forEach(answer => {
+                totalScore += answer;
+                if (answer >= 2) {
+                    positiveItems++;
+                }
+            });
+            
+            // 计算总症状指数 (GSI) = 总分 / 90
+            const gsi = totalScore / 90;
+            
+            // 计算阳性症状均分 (PSDI) = 总分 / 阳性项目数
+            const psdi = positiveItems > 0 ? totalScore / positiveItems : 0;
+            
+            // 计算各维度分数
+            const dimensionScores = {};
+            
+            // 初始化各维度
+            Object.keys(dimensions).forEach(dimKey => {
+                dimensionScores[dimKey] = {
+                    score: 0,
+                    count: 0,
+                    average: 0
+                };
+            });
+            
+            // 累加各维度分数
+            userAnswers.forEach((answer, index) => {
+                const question = scl90Questions[index];
+                const dimensionKey = question.factor.toString();
+                
+                if (dimensionScores[dimensionKey]) {
+                    dimensionScores[dimensionKey].score += answer;
+                    dimensionScores[dimensionKey].count++;
+                }
+            });
+            
+            // 计算各维度平均分
+            Object.keys(dimensionScores).forEach(dimKey => {
+                const dim = dimensionScores[dimKey];
+                dim.average = dim.count > 0 ? dim.score / dim.count : 0;
+            });
+            
+            // 确定风险等级
+            let riskLevel = "low";
+            let riskText = "正常范围";
+            let interpretation = "";
+            
+            // 基于中国常模：总分超过160分，或阳性项目数超过43项，或任一因子分超过2分，提示可能存在心理问题
+            const highScoreDimensions = Object.keys(dimensionScores).filter(dimKey => 
+                dimensionScores[dimKey].average > 2
+            );
+            
+            if (totalScore > 160 || positiveItems > 43 || highScoreDimensions.length > 0) {
+                if (totalScore > 200 || highScoreDimensions.length > 3) {
+                    riskLevel = "high";
+                    riskText = "症状明显";
+                    interpretation = "测评结果显示您可能存在明显的心理困扰，建议尽快寻求专业心理健康服务进行详细评估。";
+                } else {
+                    riskLevel = "moderate";
+                    riskText = "轻度症状";
+                    interpretation = "测评结果显示您可能存在一些心理困扰，建议关注心理健康，适当进行自我调节或考虑专业咨询。";
+                }
+            } else {
+                riskLevel = "low";
+                riskText = "正常范围";
+                interpretation = "测评结果显示您的心理状态整体良好，各项指标均在正常范围内。";
+            }
+            
+            // 生成建议
+            const recommendations = generateRecommendations(totalScore, dimensionScores, riskLevel);
+            
+            // 保存结果
+            assessmentResults = {
+                totalScore,
+                gsi: parseFloat(gsi.toFixed(2)),
+                pst: positiveItems,
+                psdi: parseFloat(psdi.toFixed(2)),
+                dimensionScores,
+                riskLevel,
+                riskText,
+                interpretation,
+                recommendations,
+                timestamp: new Date().getTime(),
+                date: new Date().toLocaleString()
+            };
+        }
+
+        // 生成建议
+        function generateRecommendations(totalScore, dimensionScores, riskLevel) {
+            const recommendations = [];
+            
+            // 基于风险等级的建议
+            if (riskLevel === "low") {
+                recommendations.push({
+                    icon: "fas fa-heart",
+                    title: "保持心理健康",
+                    content: "您的心理状态良好，请继续保持健康的生活习惯，包括规律作息、均衡饮食和适度运动。"
+                });
+                recommendations.push({
+                    icon: "fas fa-users",
+                    title: "维持社会支持",
+                    content: "保持与家人朋友的积极联系，建立稳固的社会支持网络，这对长期心理健康非常重要。"
+                });
+            } else if (riskLevel === "moderate") {
+                recommendations.push({
+                    icon: "fas fa-hands-helping",
+                    title: "考虑专业咨询",
+                    content: "建议考虑寻求心理咨询师的帮助，专业的指导可以帮助您更好地应对当前困扰。"
+                });
+                recommendations.push({
+                    icon: "fas fa-wind",
+                    title: "压力管理",
+                    content: "学习压力管理技巧，如正念冥想、深呼吸练习，每天练习15-20分钟。"
+                });
+                recommendations.push({
+                    icon: "fas fa-calendar-check",
+                    title: "规律生活",
+                    content: "建立规律的作息时间，保证充足的睡眠（7-9小时/天），避免过度疲劳和熬夜。"
+                });
+            } else {
+                recommendations.push({
+                    icon: "fas fa-hand-holding-heart",
+                    title: "寻求专业帮助",
+                    content: "强烈建议您尽快联系心理健康专业人士，进行全面的评估和适当的治疗。"
+                });
+                recommendations.push({
+                    icon: "fas fa-user-shield",
+                    title: "安全计划",
+                    content: "如果您有伤害自己或他人的想法，请立即联系危机干预热线或前往最近的医院急诊科。"
+                });
+            }
+            
+            return recommendations;
+        }
+
+        // 显示结果
+        function displayResults() {
+            // 显示总分
+            document.getElementById('total-score').textContent = assessmentResults.gsi.toFixed(2);
+            
+            // 显示风险等级
+            const riskLevelElement = document.getElementById('risk-level');
+            riskLevelElement.textContent = assessmentResults.riskText;
+            riskLevelElement.className = `risk-indicator risk-${assessmentResults.riskLevel}`;
+            
+            // 显示解释
+            document.getElementById('score-interpretation').textContent = assessmentResults.interpretation;
+            
+            // 显示分数详情
+            const scoreDetailsElement = document.getElementById('score-details');
+            scoreDetailsElement.innerHTML = `
+                <div class="score-detail-item">
+                    <div class="detail-value">${assessmentResults.totalScore}</div>
+                    <div class="detail-label">总分</div>
+                </div>
+                <div class="score-detail-item">
+                    <div class="detail-value">${assessmentResults.pst}</div>
+                    <div class="detail-label">阳性项目数</div>
+                </div>
+                <div class="score-detail-item">
+                    <div class="detail-value">${assessmentResults.psdi.toFixed(2)}</div>
+                    <div class="detail-label">阳性症状均分</div>
+                </div>
+            `;
+            
+            // 显示各维度结果
+            const dimensionResultsElement = document.getElementById('dimension-results');
+            dimensionResultsElement.innerHTML = '';
+            
+            const comparisonTableBody = document.getElementById('comparison-table-body');
+            comparisonTableBody.innerHTML = '';
+            
+            // 准备图表数据
+            const chartLabels = [];
+            const chartData = [];
+            const chartColors = [];
+            
+            Object.keys(assessmentResults.dimensionScores).forEach(dimKey => {
+                const dim = assessmentResults.dimensionScores[dimKey];
+                const dimInfo = dimensions[dimKey];
+                
+                if (dimInfo) {
+                    const score = dim.average;
+                    const percentage = Math.min((score / 4) * 100, 100);
+                    const color = dimensionColors[dimKey] || "#5d6bc4";
+                    
+                    // 结果解释
+                    let interpretation = "";
+                    if (score < 1.5) {
+                        interpretation = "正常范围";
+                    } else if (score < 2.5) {
+                        interpretation = "轻度症状";
+                    } else if (score < 3.5) {
+                        interpretation = "中度症状";
+                    } else {
+                        interpretation = "重度症状";
+                    }
+                    
+                    // 添加到维度结果区域
+                    const dimensionHTML = `
+                        <div class="dimension-card-result" style="border-top-color: ${color};">
+                            <div class="dimension-header">
+                                <h4 class="dimension-title">${dimInfo.name}</h4>
+                                <div class="dimension-score">${score.toFixed(2)}</div>
+                            </div>
+                            <div class="dimension-bar-container">
+                                <div class="dimension-bar-label">
+                                    <span>症状程度</span>
+                                    <span>${score.toFixed(2)} / 4.0</span>
+                                </div>
+                                <div class="dimension-bar">
+                                    <div class="dimension-fill" style="width: ${percentage}%; background-color: ${color}"></div>
+                                </div>
+                            </div>
+                            <p class="dimension-interpretation">${dimInfo.description}。${interpretation}。</p>
+                        </div>
+                    `;
+                    
+                    dimensionResultsElement.innerHTML += dimensionHTML;
+                    
+                    // 添加到对比表格
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${dimInfo.name}</td>
+                        <td class="score-cell">${score.toFixed(2)}</td>
+                        <td>&lt; 1.5 正常</td>
+                        <td>${interpretation}</td>
+                    `;
+                    comparisonTableBody.appendChild(row);
+                    
+                    // 为图表准备数据
+                    chartLabels.push(dimInfo.name);
+                    chartData.push(parseFloat(score.toFixed(2)));
+                    chartColors.push(color);
+                }
+            });
+            
+            // 创建或更新图表
+            createDimensionChart(chartLabels, chartData, chartColors);
+            
+            // 显示建议
+            const recommendationsElement = document.getElementById('recommendations-list');
+            recommendationsElement.innerHTML = '';
+            
+            assessmentResults.recommendations.forEach(rec => {
+                const recommendationHTML = `
+                    <div class="recommendation">
+                        <div class="recommendation-icon">
+                            <i class="${rec.icon}"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h4>${rec.title}</h4>
+                            <p>${rec.content}</p>
+                        </div>
+                    </div>
+                `;
+                
+                recommendationsElement.innerHTML += recommendationHTML;
+            });
+            
+            // 添加图表动画效果
+            setTimeout(() => {
+                document.querySelectorAll('.dimension-fill').forEach(fill => {
+                    const originalWidth = fill.style.width;
+                    fill.style.width = '0%';
+                    setTimeout(() => {
+                        fill.style.width = originalWidth;
+                    }, 100);
+                });
+            }, 500);
+        }
+
+        // 创建维度分布图表
+        function createDimensionChart(labels, data, colors) {
+            const ctx = document.getElementById('dimension-chart').getContext('2d');
+            
+            // 如果图表已存在，销毁它
+            if (dimensionChart) {
+                dimensionChart.destroy();
+            }
+            
+            // 创建参考标准线数据
+            const referenceLines = {
+                normal: { label: "正常范围上限", value: 1.5, color: "rgba(102, 187, 106, 0.6)" },
+                mild: { label: "轻度症状上限", value: 2.5, color: "rgba(255, 183, 77, 0.6)" },
+                moderate: { label: "中度症状上限", value: 3.5, color: "rgba(239, 83, 80, 0.6)" }
+            };
+            
+            // 创建图表
+            dimensionChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '维度得分',
+                        data: data,
+                        backgroundColor: colors,
+                        borderColor: colors.map(color => color.replace('0.8', '1')),
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        barPercentage: 0.7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const score = context.raw;
+                                    let interpretation = "";
+                                    if (score < 1.5) {
+                                        interpretation = "正常范围";
+                                    } else if (score < 2.5) {
+                                        interpretation = "轻度症状";
+                                    } else if (score < 3.5) {
+                                        interpretation = "中度症状";
+                                    } else {
+                                        interpretation = "重度症状";
+                                    }
+                                    return `得分: ${score.toFixed(2)} (${interpretation})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 4,
+                            title: {
+                                display: true,
+                                text: '得分'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                stepSize: 0.5,
+                                callback: function(value) {
+                                    // 在参考标准线上添加标记
+                                    if (value === referenceLines.normal.value) {
+                                        return `${value} (正常上限)`;
+                                    } else if (value === referenceLines.mild.value) {
+                                        return `${value} (轻度上限)`;
+                                    } else if (value === referenceLines.moderate.value) {
+                                        return `${value} (中度上限)`;
+                                    }
+                                    return value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                },
+                plugins: [{
+                    id: 'referenceLines',
+                    afterDatasetsDraw: function(chart) {
+                        const ctx = chart.ctx;
+                        const yAxis = chart.scales.y;
+                        
+                        // 绘制参考标准线
+                        Object.values(referenceLines).forEach(line => {
+                            const y = yAxis.getPixelForValue(line.value);
+                            
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.setLineDash([5, 5]);
+                            ctx.moveTo(chart.chartArea.left, y);
+                            ctx.lineTo(chart.chartArea.right, y);
+                            ctx.lineWidth = 1;
+                            ctx.strokeStyle = line.color;
+                            ctx.stroke();
+                            
+                            // 添加标签
+                            ctx.fillStyle = line.color.replace('0.6', '0.8');
+                            ctx.font = '10px Arial';
+                            ctx.fillText(line.label, chart.chartArea.right - 100, y - 5);
+                            ctx.restore();
+                        });
+                    }
+                }]
+            });
+        }
+
+        // 保存结果到本地
+        function saveResultsToLocal() {
+            try {
+                // 获取当前时间戳
+                const timestamp = new Date().getTime();
+                const resultId = `scl90_result_${timestamp}`;
+                
+                // 创建结果对象
+                const resultToSave = {
+                    id: resultId,
+                    timestamp: timestamp,
+                    date: new Date().toLocaleString(),
+                    results: assessmentResults
+                };
+                
+                // 获取已保存的结果
+                let savedResults = getSavedResults();
+                
+                // 添加新结果
+                savedResults.unshift(resultToSave);
+                
+                // 只保存最近10个结果
+                if (savedResults.length > 10) {
+                    savedResults = savedResults.slice(0, 10);
+                }
+                
+                // 保存到本地存储
+                localStorage.setItem('scl90_saved_results', JSON.stringify(savedResults));
+                
+                // 显示保存成功提示
+                showSaveStatus('结果已保存到本地');
+                
+            } catch (e) {
+                showSaveStatus('保存失败，请检查存储空间');
+                console.error("保存结果失败:", e);
+            }
+        }
+
+        // 获取保存的结果
+        function getSavedResults() {
+            try {
+                const savedResults = localStorage.getItem('scl90_saved_results');
+                return savedResults ? JSON.parse(savedResults) : [];
+            } catch (e) {
+                console.error("获取保存结果失败:", e);
+                return [];
+            }
+        }
+
+        // 检查是否有保存的历史结果
+        function checkSavedResults() {
+            const savedResults = getSavedResults();
+            if (savedResults.length > 0) {
+                viewSavedBtn.style.display = 'flex';
+            }
+        }
+
+        // 加载保存的结果
+        function loadSavedResult(savedResult) {
+            // 更新结果对象
+            assessmentResults = savedResult.results;
+            
+            // 显示结果页面
+            introContainer.style.display = 'none';
+            assessmentContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            // 显示结果
+            displayResults();
+            
+            // 显示加载提示
+            showSaveStatus(`已加载 ${savedResult.date} 的结果`);
+        }
+
+        // 从文件导入结果
+        function importResultsFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    // 验证导入的数据格式
+                    if (!importedData.result || !importedData.result.gsi) {
+                        throw new Error("文件格式不正确");
+                    }
+                    
+                    // 添加到历史记录
+                    const resultToSave = {
+                        id: `scl90_imported_${new Date().getTime()}`,
+                        timestamp: new Date().getTime(),
+                        date: importedData.exportDate || new Date().toLocaleString(),
+                        results: importedData.result
+                    };
+                    
+                    let savedResults = getSavedResults();
+                    savedResults.unshift(resultToSave);
+                    
+                    // 只保存最近10个结果
+                    if (savedResults.length > 10) {
+                        savedResults = savedResults.slice(0, 10);
+                    }
+                    
+                    localStorage.setItem('scl90_saved_results', JSON.stringify(savedResults));
+                    
+                    // 更新历史列表
+                    updateHistoryList();
+                    
+                    showSaveStatus('结果导入成功');
+                    
+                    // 清空文件输入
+                    importFileInput.value = '';
+                    
+                } catch (e) {
+                    showSaveStatus('导入失败，文件格式不正确');
+                    console.error("导入结果失败:", e);
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // 清空历史记录
+        function clearHistory() {
+            if (confirm('确定要清空所有历史记录吗？此操作不可恢复。')) {
+                localStorage.removeItem('scl90_saved_results');
+                updateHistoryList();
+                showSaveStatus('历史记录已清空');
+            }
+        }
+
+        // 重新开始测评
+        function restartAssessment() {
+            // 确认是否重新开始
+            if (confirm('确定要重新开始测评吗？当前结果将被清除。')) {
+                // 重置状态
+                resetAssessment();
+                
+                // 显示介绍区域，隐藏结果区域
+                introContainer.style.display = 'block';
+                assessmentContainer.style.display = 'none';
+                resultContainer.style.display = 'none';
+            }
+        }
+
+        // 重置测评状态
+        function resetAssessment() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(90).fill(null);
+            assessmentResults = {
+                totalScore: 0,
+                gsi: 0,
+                pst: 0,
+                psdi: 0,
+                dimensionScores: {},
+                riskLevel: "low",
+                riskText: "",
+                interpretation: "",
+                recommendations: [],
+                timestamp: null,
+                date: ""
+            };
+            
+            // 重置UI
+            progressFill.style.width = '0%';
+            progressText.textContent = '0/90';
+            
+            // 销毁图表
+            if (dimensionChart) {
+                dimensionChart.destroy();
+                dimensionChart = null;
+            }
+        }
+    </script>
+</body>
+</html>
